@@ -1,0 +1,39 @@
+name: 06C - PostgreSQL integration
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/06c-postgres.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  query:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: course
+          POSTGRES_USER: student
+          POSTGRES_PASSWORD: local-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U student -d course"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Run a SQL assertion over the published port
+        env:
+          PGPASSWORD: local-test-only
+          SERVICE_ID: ${{ job.services.postgres.id }}
+          SERVICE_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          echo "PostgreSQL container = $SERVICE_ID"
+          echo "Host 127.0.0.1:$SERVICE_PORT -> postgres:5432"
+          result=$(docker run --rm --network host -e PGPASSWORD postgres:16-alpine \
+            psql -h 127.0.0.1 -p "$SERVICE_PORT" -U student -d course -v ON_ERROR_STOP=1 \
+            -Atc 'SELECT sum(n) FROM generate_series(1, 4) AS t(n);')
+          echo "SQL sum = $result"
+          test "$result" = 10

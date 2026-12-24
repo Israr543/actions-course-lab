@@ -1,0 +1,20 @@
+{
+  "name": "actions-course-lab",
+  "version": "1.0.0",
+  "description": "Test Node runtime support across operating systems",
+  "scripts": {
+    "test": "node --test runtime.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Israr543/actions-course-lab.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Israr543/actions-course-lab/issues"
+  },
+  "homepage": "https://github.com/Israr543/actions-course-lab#readme",
+  "dependencies": {
+    "semver": "7.8.6"
+  }
+}

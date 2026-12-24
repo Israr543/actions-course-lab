@@ -1,0 +1,46 @@
+name: 06AB - Matrix and npm cache
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/06ab-matrix.yml', 'package*.json', 'runtime.test.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Locate npm download cache
+        shell: bash
+        id: npm
+        run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
+      - name: Restore npm cache
+        uses: actions/cache/restore@v6
+        id: cache
+        with:
+          path: ${{ steps.npm.outputs.dir }}
+          key: npm-${{ runner.os }}-${{ matrix.node }}-${{ hashFiles('package-lock.json') }}
+      - name: Report cache result
+        run: echo "Cache hit = ${{ steps.cache.outputs.cache-hit == 'true' }}"
+      - run: npm ci --prefer-offline --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Save npm cache on miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.npm.outputs.dir }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}
