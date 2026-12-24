@@ -1,0 +1,17 @@
+name: 02D - External webhook
+on:
+  repository_dispatch:
+    types: [custom-webhook]
+permissions: {}
+jobs:
+  webhook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify repository dispatch and read the payload
+        env:
+          EVENT_TYPE: ${{ github.event.action }}
+          SOURCE: ${{ github.event.client_payload.source }}
+        run: |
+          test "$EVENT_TYPE" = custom-webhook
+          printf 'Actor = %s\nEvent = %s\nType = %s\nSource = %s\n' "$GITHUB_ACTOR" "$GITHUB_EVENT_NAME" "$EVENT_TYPE" "$SOURCE"

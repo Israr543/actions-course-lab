@@ -1,0 +1,33 @@
+name: 02C - Manual greeting
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Who should receive the greeting?
+        required: true
+        default: Israr543
+        type: string
+      greeting:
+        description: Greeting
+        required: true
+        default: Hello
+        type: string
+      data:
+        description: Source of this request
+        required: true
+        default: Browser
+        type: string
+permissions: {}
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read all three manual inputs
+        env:
+          RECIPIENT: ${{ inputs.name }}
+          GREETING: ${{ inputs.greeting }}
+          SOURCE: ${{ inputs.data }}
+        run: |
+          printf 'Actor = %s\nEvent = %s\n' "$GITHUB_ACTOR" "$GITHUB_EVENT_NAME"
+          printf 'Greeting = %s, %s!\nSource = %s\n' "$GREETING" "$RECIPIENT" "$SOURCE"

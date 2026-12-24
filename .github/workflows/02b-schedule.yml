@@ -1,0 +1,19 @@
+name: 02B - Scheduled check
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+permissions: {}
+jobs:
+  scheduled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify the default branch and UTC time
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          date -u
+          echo "Actor = $GITHUB_ACTOR | Event = $GITHUB_EVENT_NAME | Cron = $CRON"
+          echo "Branch = $GITHUB_REF_NAME | Commit = $GITHUB_SHA"
+          test "$GITHUB_REF_NAME" = "$DEFAULT_BRANCH"
