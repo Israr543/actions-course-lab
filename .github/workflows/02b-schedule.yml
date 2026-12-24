@@ -6,6 +6,8 @@ permissions: {}
 jobs:
   scheduled:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     timeout-minutes: 3
     steps:
       - name: Verify the default branch and UTC time
@@ -17,3 +19,9 @@ jobs:
           echo "Actor = $GITHUB_ACTOR | Event = $GITHUB_EVENT_NAME | Cron = $CRON"
           echo "Branch = $GITHUB_REF_NAME | Commit = $GITHUB_SHA"
           test "$GITHUB_REF_NAME" = "$DEFAULT_BRANCH"
+      - name: Stop the demonstration after a successful check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/02b-schedule.yml/disable"
+          echo "The schedule is paused. Enable this workflow to repeat the exercise."
