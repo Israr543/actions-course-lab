@@ -1,0 +1,26 @@
+name: 07 - Versioned JavaScript action
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/07-use-action.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the tagged greeting action
+        id: hello
+        uses: Israr543/actions-course-greeting@v1.0.0
+        with:
+          name: ${{ github.actor }}
+          greeting: Welcome
+      - name: Verify both outputs
+        env:
+          MESSAGE: ${{ steps.hello.outputs.message }}
+          EVENT: ${{ steps.hello.outputs.event }}
+        run: |
+          printf 'Message = %s\nEvent = %s\n' "$MESSAGE" "$EVENT"
+          test "$MESSAGE" = "Welcome, $GITHUB_ACTOR!"
+          test "$EVENT" = "$GITHUB_EVENT_NAME"
