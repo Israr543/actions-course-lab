@@ -1,0 +1,47 @@
+name: 03 - Contexts and conditions
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/03-contexts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  LAB: Context inspection
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Print selected contexts
+        env:
+          ACTOR: ${{ github.actor }}
+          EVENT: ${{ github.event_name }}
+          RUNNER_SYSTEM: ${{ runner.os }}
+          COURSE: ${{ vars.COURSE_NAME }}
+          SUBJECT: ${{ env.LAB }}
+        run: |
+          echo "github.actor = $ACTOR"
+          echo "github.event_name = $EVENT"
+          echo "runner.os = $RUNNER_SYSTEM"
+          echo "vars.COURSE_NAME = $COURSE"
+          echo "env.LAB = $SUBJECT"
+          test -n "$COURSE"
+      - name: Confirm the workflow file on main
+        if: success() && contains(github.ref, 'refs/heads/main')
+        run: test -f .github/workflows/03-contexts.yml
+      - name: Report a failed check
+        if: failure()
+        run: echo "::error::Check the repository variable and workflow path."
+      - name: Record the outcome
+        if: always()
+        run: echo "Inspection status = ${{ job.status }}"
+  summary:
+    needs: inspect
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: echo "Prerequisite result = ${{ needs.inspect.result }}"

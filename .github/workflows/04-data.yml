@@ -1,0 +1,31 @@
+name: 04 - Repository data and authentication
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/04-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Use the repository variable and verify secret availability
+        env:
+          COURSE: ${{ vars.COURSE_NAME }}
+          DEMO_SECRET: ${{ secrets.MY_SECRET }}
+        run: |
+          test -n "$COURSE" && test -n "$DEMO_SECRET" || exit 1
+          echo "COURSE_NAME = $COURSE"
+          echo "MY_SECRET was loaded. Its value stays in the environment."
+      - name: Read repository metadata with the job token
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api "repos/$GITHUB_REPOSITORY" --jq '{full_name,default_branch,visibility}'
+      - name: Check out with the job token
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Query the authenticated Git remote
+        run: git ls-remote --exit-code origin refs/heads/main

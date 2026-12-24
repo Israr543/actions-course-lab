@@ -1,0 +1,41 @@
+name: 05A - Hosted operating systems
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/05a-hosted.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Identify Ubuntu
+        run: |
+          echo "Actor = $GITHUB_ACTOR"
+          grep PRETTY_NAME /etc/os-release
+          uname -sr
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - name: Run PowerShell and Chocolatey
+        shell: pwsh
+        run: |
+          Write-Output "Actor = $env:GITHUB_ACTOR"
+          [System.Environment]::OSVersion.VersionString
+          $PSVersionTable.PSVersion.ToString()
+          choco --version
+          choco list --exact git
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - name: Compile and run Swift
+        run: |
+          echo "Actor = $GITHUB_ACTOR"
+          sw_vers
+          swiftc --version
+          echo 'print("Swift on macOS")' > hello.swift
+          swiftc hello.swift -o hello
+          ./hello
